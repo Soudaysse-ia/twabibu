@@ -601,3 +601,22 @@ Vérifié : parcours P4 complété (la secrétaire imprime la journée où elle 
 ## Écarts et limites
 - Pas d’export (tableur, agenda du téléphone) ni de choix des colonnes.
 
+# Trente-quatrième lot : audit d’accessibilité (29 novembre 2026)
+
+QA-02, partie automatique : vérifier à chaque modification que les pages restent utilisables au clavier, au lecteur d’écran et avec une vue faible.
+
+## Fait
+- **Audit axe** (`apps/web/e2e/accessibility.e2e.ts`, `@axe-core/playwright` 4.14.0, version publiée depuis plus d’un mois) : règles WCAG 2.1 A et AA, plus la présence d’un titre de premier niveau, sur 11 pages publiques (accueil, recherche, profil, page spécialité × ville, pharmacies de garde, annuaire des pharmacies, aide, contact, connexion, page soignants, inscription soignant) à l’ordinateur et au téléphone, et 6 pages de Twabibu Pro (accueil, agenda, patients, réglages, profil public, cabinet). Il tourne avec les autres parcours, en CI.
+- **Corrections** :
+  - titre de premier niveau sur les pages de connexion (patient, Pro, Pharma) et d’inscription soignant ;
+  - agenda : chaque rendez-vous est nommé par son texte visible (heure, patient, motif, gardé pour les lecteurs d’écran sur les blocs courts, statut) au lieu d’une étiquette différente ; les rendez-vous terminés ou non honorés passent sur fond blanc au lieu d’être pâlis jusqu’à l’illisible ;
+  - crédit de la carte lisible et souligné ;
+  - texte blanc franc sur les bandeaux bleus (accueil, onglets des îles).
+- **Couleurs du thème** : 7 couleurs restent sous le contraste de 4,5 sur leur fond pâle. Les modifier demande l’accord de l’équipe (CLAUDE.md §9) ; une proposition chiffrée est dans le backlog (QA-02). D’ici là, l’audit tolère ces paires de couleurs exactes et rien d’autre.
+
+Vérifié : 22 parcours Playwright (dont les 3 de l’audit), 148 tests de l’API.
+
+## Écarts et limites
+- L’audit automatique ne remplace pas un passage au lecteur d’écran (TalkBack sur Android, le plus courant aux Comores) par une personne.
+- Pages non encore auditées : tunnel de réservation, « Mon compte », Twabibu Pharma, back-office.
+

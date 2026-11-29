@@ -18,7 +18,7 @@ import { api, ApiError, errorMessage } from '@/lib/api-client';
 import { DRAGGABLE, dropTarget } from '@/lib/agenda-drag';
 import { layoutLanes } from '@/lib/agenda-layout';
 import { monthGrid, monthRange, shiftMonth } from '@/lib/agenda-month';
-import { AGENDA_COLORS, type AgendaEvents, type ProAgenda, type ProAppointment } from '@/lib/pro-types';
+import { AGENDA_COLORS, STATUS_LABEL, type AgendaEvents, type ProAgenda, type ProAppointment } from '@/lib/pro-types';
 import { AppointmentDrawer } from './AppointmentDrawer';
 import { NewAppointmentDrawer, type NewAppointmentDraft } from './NewAppointmentDrawer';
 import { Drawer } from './Drawer';
@@ -44,8 +44,9 @@ const COLOR_CLASS: Record<string, string> = {
 const STATUS_STYLE: Partial<Record<ProAppointment['status'], string>> = {
   ARRIVED: 'ring-2 ring-success',
   IN_CONSULTATION: 'ring-2 ring-primary',
-  DONE: 'opacity-55',
-  NO_SHOW: 'opacity-60 line-through decoration-danger',
+  // Done and missed appointments step back on a white block, the text keeping its full contrast (QA-02).
+  DONE: 'bg-surface!',
+  NO_SHOW: 'bg-surface! line-through decoration-danger',
   PENDING_VALIDATION: 'border-dashed border-warning',
 };
 
@@ -535,18 +536,17 @@ export function AgendaView() {
                           left: `calc(${(lane / lanes) * 100}% + 2px)`,
                           width: `calc(${100 / lanes}% - 4px)`,
                         }}
-                        aria-label={`${formatTime(new Date(a.startsAt))}, ${a.patient.firstName} ${a.patient.lastName}, ${a.motive.name}`}
                       >
                         <span className="flex items-center gap-1 font-medium tabular-nums">
                           <SourceIcon aria-hidden="true" size={10} className="shrink-0" />
-                          {formatTime(target ?? new Date(a.startsAt))}
+                          {formatTime(target ?? new Date(a.startsAt))}{' '}
                           <span className="truncate font-bold">
                             {a.patient.firstName} {a.patient.lastName}
                           </span>
                         </span>
-                        {height > 30 ? (
-                          <span className="block truncate text-text">{a.motive.name}</span>
-                        ) : null}
+                        {/* The name read aloud is the visible text: time, patient, motive (kept for screen readers on short blocks), status. */}
+                        <span className={cn('block truncate text-text', height <= 30 && 'sr-only')}>{a.motive.name}</span>
+                        <span className="sr-only">{STATUS_LABEL[a.status]}</span>
                       </button>
                     );
                   })}

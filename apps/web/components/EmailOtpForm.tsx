@@ -37,13 +37,17 @@ export function EmailOtpForm({
   title = 'Identifiez-vous',
   allowSignup = true,
   noAccountMessage = 'Cette adresse n’est associée à aucun compte professionnel. Contactez Twabibu pour inscrire votre structure.',
+  heading = 2,
 }: {
   onDone: (me: Me) => void;
   title?: string;
   allowSignup?: boolean;
   /** Shown when sign-up is off and the address has no account. */
   noAccountMessage?: string;
+  /** 1 when the form is the page itself (sign-in pages), 2 inside a larger page (booking, order). */
+  heading?: 1 | 2;
 }) {
+  const Heading = heading === 1 ? 'h1' : 'h2';
   const uid = useId();
   const [step, setStep] = useState<Step>('email');
   const [email, setEmail] = useState('');
@@ -134,7 +138,7 @@ export function EmailOtpForm({
 
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="text-lg font-bold">{step === 'signup' ? 'Créez votre compte' : title}</h2>
+      <Heading className="text-lg font-bold">{step === 'signup' ? 'Créez votre compte' : title}</Heading>
 
       {step === 'email' ? (
         <form onSubmit={sendCode} className="flex flex-col gap-4" noValidate>
