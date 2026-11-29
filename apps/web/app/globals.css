@@ -58,3 +58,14 @@ html {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Map credit (OpenStreetMap, Leaflet): readable and recognisable as links (QA-02, WCAG 1.4.1 and 1.4.3). */
+.leaflet-container .leaflet-control-attribution {
+  color: var(--color-text);
+}
+/* Leaflet's own stylesheet loads after this one: the extra class wins without !important. */
+.leaflet-container .leaflet-control-attribution a {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+

@@ -18,7 +18,7 @@ export function IslandTabs({ current, href }: { current: IslandSlug; href: (isla
           className={cn('flex min-h-11 flex-1 flex-col items-center justify-center rounded-md px-3 py-1.5 text-center text-sm font-bold whitespace-nowrap', i === current ? 'bg-primary text-white' : 'text-navy hover:bg-primary-soft')}
         >
           {fr.pharmacy.islands[i]}
-          <span className={cn('text-xs font-normal', i === current ? 'text-white/85' : 'text-text-muted')}>{fr.pharmacy.islandsFrench[i]}</span>
+          <span className={cn('text-xs font-normal', i === current ? 'text-white' : 'text-text-muted')}>{fr.pharmacy.islandsFrench[i]}</span>
         </Link>
       ))}
     </nav>

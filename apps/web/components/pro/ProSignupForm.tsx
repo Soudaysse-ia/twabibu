@@ -188,7 +188,7 @@ export function ProSignupForm({
   if (existing) {
     return (
       <div className="flex flex-col gap-3">
-        <h2 className="text-lg font-bold">Cette adresse a déjà un compte</h2>
+        <h1 className="text-lg font-bold">Cette adresse a déjà un compte</h1>
         <p className="text-sm text-text">
           Une adresse e-mail ne sert qu’à un seul compte. Si votre cabinet est déjà inscrit, connectez-vous.
           Sinon, utilisez votre adresse professionnelle pour inscrire le cabinet.
@@ -242,7 +242,7 @@ export function ProSignupForm({
 
       {step === 'email' ? (
         <form onSubmit={sendCode} className="flex flex-col gap-4" noValidate>
-          <h2 className="text-lg font-bold">Inscrire mon cabinet</h2>
+          <h1 className="text-lg font-bold">Inscrire mon cabinet</h1>
           <Field
             id={id('email')}
             label="Adresse e-mail professionnelle"
@@ -276,7 +276,7 @@ export function ProSignupForm({
 
       {step === 'code' ? (
         <form onSubmit={verify} className="flex flex-col gap-4" noValidate>
-          <h2 className="text-lg font-bold">Vérifiez votre adresse</h2>
+          <h1 className="text-lg font-bold">Vérifiez votre adresse</h1>
           <Field id={id('code')} label={`Code reçu à ${email}`} hint="Le code est valable 5 minutes.">
             <input
               id={id('code')}
