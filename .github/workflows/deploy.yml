@@ -39,7 +39,7 @@ jobs:
       tag: ${{ steps.tag.outputs.tag }}
       environment: ${{ steps.tag.outputs.environment }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: tag
         run: |
           if [ "${GITHUB_REF_TYPE}" = tag ]; then
@@ -82,7 +82,7 @@ jobs:
       - name: Check the tag
         run: |
           [[ "$TAG" =~ ^(v[0-9]+\.[0-9]+\.[0-9]+|sha-[0-9a-f]{7}|staging)$ ]] || { echo "Invalid tag: $TAG"; exit 1; }
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: SSH key and known host
         run: |
           install -d -m 700 ~/.ssh
