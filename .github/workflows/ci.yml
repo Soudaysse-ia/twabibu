@@ -114,7 +114,7 @@ jobs:
         run: pnpm --filter @twabibu/web e2e
       - name: Screenshots and logs of failures
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: e2e-failures
           path: |
