@@ -601,3 +601,18 @@ Vérifié : parcours P4 complété (la secrétaire imprime la journée où elle 
 ## Écarts et limites
 - Pas d’export (tableur, agenda du téléphone) ni de choix des colonnes.
 
+# Trente-cinquième lot : le pilote en une commande (5 décembre 2026)
+
+Mettre en ligne la version pilote pour de vrais cabinets. La démo en une commande ne convenait pas : données fictives, code `000000` pour tout le monde, aucun e-mail envoyé.
+
+## Fait
+- **`infra/scripts/pilot-quickstart.sh`** : installe le pilote en mode production sur un Ubuntu 24.04 neuf. Réglages exigés (clé Brevo, expéditeur validé, e-mail du premier administrateur) contrôlés **avant** toute installation ; domaine facultatif (adresse `sslip.io` sinon) ; secrets tirés au hasard sur le serveur ; version figée (`v0.1.0`) pour les fichiers et les images ; compte administrateur créé (`create-admin.ts`, rôle SUPERADMIN) ; alerte d’essai si la surveillance est réglée. Relancé, il garde le `.env` et met à jour ; il refuse un serveur dont le `.env` n’est pas de production.
+- **`deploy.sh`** charge désormais les référentiels en production aussi : sans cela, une base neuve n’avait ni spécialités ni localités et aucun soignant ne pouvait s’inscrire. Le seed n’ajoute que les lignes manquantes et ne crée de données de démonstration qu’en pré-production.
+- **Procédure** `runbooks/pilote-en-ligne.md` : compte Brevo, serveur et « cloud config » à coller, DNS, première connexion au back-office, les trois choses à faire le jour même, l’entrée des cabinets pilotes, les mises à jour.
+
+Vérifié sur Docker, avec des images construites à l’identique des images publiées (site et back-office sans mode démo) et une fausse clé Brevo (aucun e-mail envoyé) : installation complète en mode production, tous les services sains, sauvegarde avant migrations, 31 spécialités, 25 localités et 18 médicaments chargés, aucun soignant ni pharmacie de démonstration, un administrateur, pages `/demo`, documentation de l’API et boîte de messages de test fermées, `robots.txt` fermé ; refus sans clé Brevo (rien installé) ; seconde exécution : `.env` gardé, nouvelle sauvegarde, administrateur non dupliqué.
+
+## Écarts et limites
+- La version `v0.1.0` doit être publiée (tag Git) pour que les images existent sur GitHub Packages.
+- Le serveur, le compte Brevo et le domaine restent à créer par l’équipe.
+
