@@ -20,6 +20,8 @@
 #                   the authenticator app still protect it). Restrict it as soon as the office has a fixed address.
 #   SUPPORT_EMAIL   where contact-form messages go (default: ADMIN_EMAIL)
 #   ALERT_WEBHOOK_URL / ALERT_EMAIL   server alerts (runbooks/mise-en-production-hetzner.md §9)
+#   EMAIL_LATER=1   install without the Brevo key (server created by someone who must not see it): no e-mail is
+#                   sent until the key is typed on the server with scripts/set-email-key.sh
 #   TWABIBU_VERSION release to install, files and images alike (default: v0.1.0)
 #   TWABIBU_DIR     install folder (default: /srv/twabibu)
 #   SOURCE_DIR, REGISTRY, SKIP_SETUP=1   tests only (local files, local images, no system setup)
@@ -28,7 +30,7 @@ set -euo pipefail
 VERSION="${TWABIBU_VERSION:-v0.1.0}"
 RAW="https://raw.githubusercontent.com/Soudaysse-ia/twabibu/${VERSION}"
 DIR="${TWABIBU_DIR:-/srv/twabibu}"
-SCRIPTS=(backup.sh deploy.sh restore.sh rollback.sh server-setup.sh pilot-quickstart.sh watch.sh errors.sh)
+SCRIPTS=(backup.sh deploy.sh restore.sh rollback.sh server-setup.sh pilot-quickstart.sh watch.sh errors.sh set-email-key.sh)
 
 log() { printf '\n== %s\n' "$*"; }
 fail() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
@@ -65,8 +67,13 @@ get_env() { grep -E "^$1=" "$DIR/.env" | head -1 | cut -d= -f2- || true; }
 email_ok() { [[ "$1" =~ ^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$ ]]; }
 
 # Checked before anything is installed: a half-configured production server is worse than none.
-if [ ! -f "$DIR/.env" ]; then
-  [ -n "${BREVO_API_KEY:-}" ] || fail "BREVO_API_KEY is required (Brevo > SMTP & API > API keys)"
+if [ ! -f "$DIR/.env" ] && [ "${EMAIL_LATER:-}" = 1 ]; then
+  [ -z "${BREVO_API_KEY:-}" ] || fail "EMAIL_LATER=1 and BREVO_API_KEY together: choose one"
+  EMAIL_FROM="${EMAIL_FROM:-Twabibu <rendez-vous@twabibu.km>}"
+  sender="$(printf '%s' "$EMAIL_FROM" | sed -E 's/.*<([^>]+)>.*/\1/')"
+  email_ok "$sender" || fail "EMAIL_FROM has no valid address: $EMAIL_FROM"
+elif [ ! -f "$DIR/.env" ]; then
+  [ -n "${BREVO_API_KEY:-}" ] || fail "BREVO_API_KEY is required (Brevo > SMTP & API > API keys), or EMAIL_LATER=1"
   [[ "${BREVO_API_KEY}" =~ ^[A-Za-z0-9_-]{20,}$ ]] || fail "BREVO_API_KEY does not look like a Brevo key"
   [ -n "${EMAIL_FROM:-}" ] || fail "EMAIL_FROM is required, e.g. 'Twabibu <rendez-vous@twabibu.km>' (an address verified in Brevo)"
   sender="$(printf '%s' "$EMAIL_FROM" | sed -E 's/.*<([^>]+)>.*/\1/')"
@@ -121,7 +128,8 @@ else
   # Generated here, never sent anywhere. ENCRYPTION_KEY protects the medical notes: copy it to the password manager.
   for key in POSTGRES_PASSWORD SESSION_SECRET ENCRYPTION_KEY; do set_env "$key" "$(openssl rand -hex 32)"; done
   set_env EMAIL_PROVIDER brevo
-  set_env EMAIL_API_KEY "$BREVO_API_KEY"
+  # Placeholder accepted at start-up but refused by Brevo: nothing is e-mailed until scripts/set-email-key.sh.
+  set_env EMAIL_API_KEY "${BREVO_API_KEY:-pending-run-scripts-set-email-key}"
   set_env EMAIL_FROM "$EMAIL_FROM"
   set_env SUPPORT_EMAIL "${SUPPORT_EMAIL:-$ADMIN_EMAIL}"
   set_env SMS_PROVIDER fake
@@ -157,6 +165,7 @@ cat <<EOF
    Site:          ${site}
    Twabibu Pro:   ${site}/pro   (practices sign up here; you verify them in the back-office)
    Back-office:   ${admin}  (${ADMIN_EMAIL}: e-mail code, then scan the authenticator QR code)
+ $([ "$(get_env EMAIL_API_KEY)" = pending-run-scripts-set-email-key ] && echo "E-MAILS NOT SENT YET: on the server run  bash ${DIR}/scripts/set-email-key.sh")
  Now, from your own computer:
    1. Save ${DIR}/.env in your password manager (ENCRYPTION_KEY above all):
         ssh root@<server> cat ${DIR}/.env

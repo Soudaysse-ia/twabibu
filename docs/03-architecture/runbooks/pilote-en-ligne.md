@@ -50,6 +50,13 @@ Rien ne s’affiche après 15 minutes ? `ssh root@<IP>` (ou console web Hetzner 
 4. Il invite sa secrétaire depuis *Réglages* > *Gérer l’équipe*.
 Les pharmacies pilotes s’inscrivent par l’équipe Twabibu (back-office, *Pharmacies*).
 
+## Variante : serveur créé par quelqu’un d’autre que vous
+Si le serveur est créé pour vous (par un collègue, ou par Claude avec un jeton de l’API Hetzner), la clé Brevo ne doit passer par personne : l’installation se fait avec `EMAIL_LATER=1`, sans clé, et aucun e-mail ne part. Vous la saisissez vous-même ensuite, une seule fois : console Hetzner > votre serveur > *Console* (connexion `root`), puis
+```bash
+bash /srv/twabibu/scripts/set-email-key.sh 'Twabibu <adresse validée dans Brevo>'
+```
+La clé ne s’affiche pas pendant la saisie et n’est écrite que dans `/srv/twabibu/.env` (lisible du seul utilisateur `deploy`). Même commande pour changer de clé plus tard.
+
 ## Mettre à jour
 Quand une nouvelle version est publiée (par exemple `v0.1.1`), en `root` sur le serveur :
 ```bash
