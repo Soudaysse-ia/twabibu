@@ -26,11 +26,10 @@ fi
 log "migrations"
 docker compose run --rm --no-deps api node_modules/prisma/build/index.js migrate deploy
 
-if [ "$APP_ENV" = "staging" ]; then
-  # Hosted demo: reference data and fictional demo data (only rows that are missing).
-  log "demo seed"
-  docker compose run --rm --no-deps api node_modules/tsx/dist/cli.mjs prisma/seed.ts
-fi
+# Reference data (islands, localities, specialities, holidays, medicines): only rows that are missing, so what the
+# back-office changed stays (ADR-019). The seed adds fictional demo data on staging only, never in production.
+log "reference data$([ "$APP_ENV" = "staging" ] && echo " and demo data")"
+docker compose run --rm --no-deps api node_modules/tsx/dist/cli.mjs prisma/seed.ts
 
 log "restart"
 if ! docker compose up -d --wait --remove-orphans; then
