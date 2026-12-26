@@ -7,6 +7,7 @@ export function PharmaSignIn() {
   const router = useRouter();
   return (
     <EmailOtpForm
+      heading={1}
       allowSignup={false}
       title="Connexion à Twabibu Pharma"
       onDone={() => {

@@ -23,7 +23,7 @@ export default function HomePage() {
             </h1>
             <p className="max-w-xl text-base text-white/90">{t.subtitle}</p>
             <SearchBar className="mt-2" />
-            <p className="text-xs font-bold tracking-[0.14em] text-white/85 uppercase">{fr.brand.tagline}</p>
+            <p className="text-xs font-bold tracking-[0.14em] text-white uppercase">{fr.brand.tagline}</p>
           </div>
           <div className="min-w-0">
             <AvailabilityPreview />
