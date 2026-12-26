@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { CalendarCheck, MapPin, Phone, Stethoscope, UserRound } from 'lucide-react';
+import { Bell, BellOff, CalendarCheck, MapPin, Phone, Stethoscope, UserRound } from 'lucide-react';
 import { Badge, Button, buttonClasses, Card } from '@twabibu/ui';
 import { formatDateLong, formatPhone, formatTime } from '@twabibu/utils';
 import { api, ApiError, errorMessage } from '@/lib/api-client';
@@ -29,6 +29,22 @@ export function AppointmentCard({ appointment: a }: { appointment: PatientAppoin
   const start = new Date(a.startsAt);
   const status = STATUS[a.status];
   const upcoming = start > new Date() && (a.status === 'CONFIRMED' || a.status === 'PENDING_VALIDATION');
+  const [onWaitlist, setOnWaitlist] = useState(a.waitlist?.active ?? false);
+  const [waitBusy, setWaitBusy] = useState(false);
+
+  /** Waiting list (BOOK-10): an e-mail when an earlier time frees up; the appointment only moves if the patient says so. */
+  async function toggleWaitlist() {
+    setWaitBusy(true);
+    setError(null);
+    try {
+      const res = await api<{ active: boolean }>(`/v1/me/appointments/${a.id}/waitlist`, { method: onWaitlist ? 'DELETE' : 'PUT' });
+      setOnWaitlist(res.active);
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setWaitBusy(false);
+    }
+  }
 
   async function cancel() {
     setBusy(true);
@@ -84,6 +100,19 @@ export function AppointmentCard({ appointment: a }: { appointment: PatientAppoin
           </li>
         ) : null}
       </ul>
+      {upcoming && (onWaitlist || a.waitlist?.available) ? (
+        <div id={`liste-attente-${a.id}`} className="flex flex-col gap-2 rounded-md bg-primary-soft p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+          <p className="flex items-start gap-2 text-ink" aria-live="polite">
+            {onWaitlist ? <Bell aria-hidden="true" size={16} className="mt-0.5 shrink-0 text-primary" /> : <BellOff aria-hidden="true" size={16} className="mt-0.5 shrink-0 text-text-muted" />}
+            {onWaitlist
+              ? 'Vous serez prévenu par e-mail si un créneau plus tôt se libère. Votre rendez-vous ne change que si vous le choisissez.'
+              : 'Un créneau plus tôt vous arrangerait ? Soyez prévenu par e-mail s’il se libère.'}
+          </p>
+          <Button variant="secondary" size="sm" onClick={toggleWaitlist} disabled={waitBusy} aria-pressed={onWaitlist} className="shrink-0">
+            {waitBusy ? 'Un instant…' : onWaitlist ? 'Ne plus être prévenu' : 'Être prévenu'}
+          </Button>
+        </div>
+      ) : null}
       {error ? (
         <p role="alert" className="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger">
           {error}

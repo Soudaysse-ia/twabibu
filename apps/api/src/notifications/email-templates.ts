@@ -32,15 +32,15 @@ function layout(title: string, paragraphs: string[], cta?: { label: string; url:
   const button = cta
     ? `<p style="margin:22px 0"><a href="${esc(cta.url)}" style="display:inline-block;background:#2A6BCB;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:8px;font-size:14px">${esc(cta.label)}</a></p>`
     : '';
-  return `<!doctype html><html lang="fr"><body style="margin:0;background:#E8EEF7;font-family:Roboto,Arial,sans-serif">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#E8EEF7;padding:24px 12px"><tr><td align="center">
+  return `<!doctype html><html lang="fr"><body style="margin:0;background:#EEF2F9;font-family:Roboto,Arial,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF2F9;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden">
 <tr><td style="background:#2A6BCB;padding:18px 24px;color:#ffffff;font-family:Montserrat,Arial,sans-serif;font-size:22px;font-weight:800">Twabibu</td></tr>
 <tr><td style="padding:24px">
 <h1 style="margin:0 0 16px;font-family:Montserrat,Arial,sans-serif;font-size:20px;color:#0B2A5B">${esc(title)}</h1>
 ${body}${button}
 </td></tr>
-<tr><td style="padding:16px 24px;background:#F3F6FB;font-size:12px;line-height:18px;color:#5D7186">À vos côtés, dans chaque temps de soin.<br>En cas d’urgence, rendez-vous à l’hôpital le plus proche. Ce message est automatique, merci de ne pas y répondre.</td></tr>
+<tr><td style="padding:16px 24px;background:#F3F6FB;font-size:12px;line-height:18px;color:#596C80">À vos côtés, dans chaque temps de soin.<br>En cas d’urgence, rendez-vous à l’hôpital le plus proche. Ce message est automatique, merci de ne pas y répondre.</td></tr>
 </table></td></tr></table></body></html>`;
 }
 
@@ -65,13 +65,20 @@ export interface ReminderEmailData extends AppointmentEmailData {
   preferencesUrl?: string;
 }
 
+export interface WaitlistOfferEmailData extends AppointmentEmailData {
+  /** The earlier free time. */
+  slotStartsAt: Date;
+  /** Stops the alerts for this appointment, from the account. */
+  stopUrl: string;
+}
+
 export const emailTemplates = {
   otp: (code: string): RenderedEmail => ({
     subject: `Votre code Twabibu : ${code}`,
     text: `Votre code de connexion Twabibu est ${code}.\nIl est valable 5 minutes. Ne le communiquez à personne : Twabibu ne vous le demandera jamais.`,
     html: layout('Votre code de connexion', [
       'Saisissez ce code sur Twabibu pour continuer :',
-      `<span style="display:inline-block;font-size:30px;letter-spacing:8px;font-weight:bold;color:#0B2A5B;background:#E6EEF9;padding:10px 16px;border-radius:8px">${esc(code)}</span>`,
+      `<span style="display:inline-block;font-size:30px;letter-spacing:8px;font-weight:bold;color:#0B2A5B;background:#F1F5FC;padding:10px 16px;border-radius:8px">${esc(code)}</span>`,
       'Il est valable 5 minutes. Ne le communiquez à personne : Twabibu ne vous le demandera jamais.',
     ]),
   }),
@@ -121,6 +128,32 @@ export const emailTemplates = {
     };
   },
 
+  /**
+   * Waiting list (BOOK-10): an earlier time is free with the same practitioner. The slot is not held: whoever moves
+   * first gets it, and the e-mail says so. No motive in the message (SPEC-08 §Règles).
+   */
+  waitlistOffer: (d: WaitlistOfferEmailData): RenderedEmail => {
+    const earlier = when(d.slotStartsAt);
+    const current = when(d.startsAt);
+    const note = 'Ce créneau n’est pas réservé pour vous : le premier patient qui le choisit l’obtient.';
+    return {
+      subject: `Un créneau plus tôt est libre : ${earlier}`,
+      text: `Bonjour ${d.firstName},\n\nUn créneau plus tôt s’est libéré avec ${d.practitionerName} :\n\n${earlier}\n${d.address}\n\nVotre rendez-vous actuel : ${current}. Il n’est annulé qu’une fois le nouvel horaire confirmé.\n${note}\n\nAvancer mon rendez-vous : ${d.manageUrl}\nNe plus être prévenu : ${d.stopUrl}\n\nTwabibu, à vos côtés dans chaque temps de soin.`,
+      html: layout(
+        'Un créneau plus tôt s’est libéré',
+        [
+          `Bonjour ${esc(d.firstName)},`,
+          `Un créneau plus tôt s’est libéré avec ${esc(d.practitionerName)} :`,
+          `<strong style="color:#0B2A5B">${earlier}<br>${esc(d.address)}</strong>`,
+          `Votre rendez-vous actuel : ${current}. Il n’est annulé qu’une fois le nouvel horaire confirmé.`,
+          esc(note),
+          `<span style="font-size:12px;color:#596C80"><a href="${esc(d.stopUrl)}" style="color:#596C80">Ne plus être prévenu pour ce rendez-vous</a></span>`,
+        ],
+        { label: 'Avancer mon rendez-vous', url: d.manageUrl },
+      ),
+    };
+  },
+
   appointmentCancelledByPatient: (d: AppointmentEmailData) =>
     appointmentEmail('Annulation confirmée', 'Votre rendez-vous est annulé', 'Nous confirmons l’annulation de ce rendez-vous :', d, 'Le créneau a été libéré pour un autre patient.', 'Reprendre rendez-vous'),
   /** Order status for the patient. Never the products: an order reveals a treatment. */
@@ -128,7 +161,7 @@ export const emailTemplates = {
   appointmentReminder: (d: ReminderEmailData): RenderedEmail => {
     const details = `${when(d.startsAt)}<br>${esc(d.practitionerName)}<br>${esc(d.address)}`;
     const cancel = `Vous ne pouvez pas venir ? <a href="${esc(d.manageUrl)}" style="color:#2A6BCB">Annulez votre rendez-vous</a> pour libérer la place.`;
-    const stop = d.preferencesUrl ? `<span style="font-size:12px;color:#5D7186">Vous ne souhaitez plus de rappels ? <a href="${esc(d.preferencesUrl)}" style="color:#5D7186">Réglez vos préférences</a>.</span>` : null;
+    const stop = d.preferencesUrl ? `<span style="font-size:12px;color:#596C80">Vous ne souhaitez plus de rappels ? <a href="${esc(d.preferencesUrl)}" style="color:#596C80">Réglez vos préférences</a>.</span>` : null;
     const textLines = [
       `Bonjour ${d.firstName},`,
       '',

@@ -205,6 +205,37 @@ export class MeService {
     const updated = await this.prisma.appointment.findUniqueOrThrow({ where: { id: a.id }, include: appointmentInclude });
     return toPatientView(updated);
   }
+  /**
+   * ACCOUNT-05 « Supprimer mon compte ». Refused while an appointment or an order is still to come (the patient cancels
+   * them first, so no practice or pharmacy is left waiting). Then: sessions closed, sharing of the medical record with
+   * every practice withdrawn, waiting lists stopped, relatives removed, identity and contact details erased, account
+   * marked DELETED. What practices and pharmacies wrote in their own files stays with them, as the law requires
+   * (securite-et-donnees-sante.md §Droits); nobody can read the record through this account any more.
+   */
+  async deleteAccount(user: SessionUser, now: Date = new Date()) {
+    const profileId = user.patientProfileId!;
+    const memberships = await this.prisma.membership.count({ where: { userId: user.id } });
+    if (memberships) throw new ApiException('CONFLICT', 'This account is also used in Twabibu Pro or Pharma', { reason: 'MEMBERSHIP' });
+    const upcoming = await this.prisma.appointment.count({ where: { patientProfileId: profileId, startsAt: { gt: now }, status: { in: ['CONFIRMED', 'PENDING_VALIDATION'] } } });
+    if (upcoming) throw new ApiException('CONFLICT', 'Cancel your upcoming appointments first', { reason: 'UPCOMING_APPOINTMENTS', count: upcoming });
+    const openOrders = await this.prisma.order.count({ where: { patientProfileId: profileId, status: { in: ['PENDING', 'ACCEPTED', 'PREPARING', 'READY', 'OUT_FOR_DELIVERY'] } } });
+    if (openOrders) throw new ApiException('CONFLICT', 'Some pharmacy orders are still open', { reason: 'OPEN_ORDERS', count: openOrders });
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.session.updateMany({ where: { userId: user.id, revokedAt: null }, data: { revokedAt: now } });
+      await tx.recordConsent.updateMany({ where: { record: { patientProfileId: profileId }, revokedAt: null }, data: { revokedAt: now } });
+      await tx.waitlistEntry.updateMany({ where: { appointment: { patientProfileId: profileId }, endedAt: null }, data: { endedAt: now, endReason: 'PATIENT' } });
+      await tx.relative.deleteMany({ where: { patientProfileId: profileId } });
+      await tx.deviceToken.deleteMany({ where: { userId: user.id } });
+      await tx.patientProfile.update({
+        where: { id: profileId },
+        data: { civility: null, firstName: 'Compte', lastName: 'supprimé', birthDate: new Date('1900-01-01T00:00:00Z'), sex: null, addressLine: null, localityId: null, insurance: null },
+      });
+      await tx.user.update({ where: { id: user.id }, data: { email: null, phone: null, emailVerifiedAt: null, phoneVerifiedAt: null, status: 'DELETED', deletedAt: now } });
+      await tx.auditLog.create({ data: { actorUserId: user.id, action: 'patient.account_deleted', entityType: 'User', entityId: user.id } });
+    });
+    return { deleted: true };
+  }
 }
 
 type RelativeInput = { firstName: string; lastName: string; birthDate: string; relationship: string; phone?: string };

@@ -8,6 +8,7 @@ import { NotificationsProcessor } from './notifications.processor.js';
 import { NOTIFICATIONS_QUEUE, NotificationsService } from './notifications.service.js';
 import { REMINDERS_QUEUE, RemindersProcessor } from './reminders.processor.js';
 import { RemindersService } from './reminders.service.js';
+import { WaitlistService } from '../waitlist/waitlist.service.js';
 import { FakeSmsProvider, InfobipSmsProvider, SMS_PROVIDER, TwilioSmsProvider, type SmsProvider } from './sms-provider.js';
 
 function emailProvider(config: AppConfig): EmailProvider {
@@ -49,10 +50,11 @@ export class NotificationsModule {
         AppointmentMessagesService,
         RemindersService,
         RemindersProcessor,
+        WaitlistService,
         { provide: SMS_PROVIDER, useValue: smsProvider(config) },
         { provide: EMAIL_PROVIDER, useValue: emailProvider(config) },
       ],
-      exports: [NotificationsService, AppointmentMessagesService, RemindersService],
+      exports: [NotificationsService, AppointmentMessagesService, RemindersService, WaitlistService],
     };
   }
 }

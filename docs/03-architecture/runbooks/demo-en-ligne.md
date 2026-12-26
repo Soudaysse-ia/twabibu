@@ -2,7 +2,7 @@
 
 La démo hébergée (pré-production, ADR-020) sur un serveur neuf, **sans nom de domaine, sans Cloudflare et sans réglage GitHub**. Un seul script fait tout : `infra/scripts/demo-quickstart.sh`. Données fictives uniquement, code de connexion toujours `000000`, aucun e-mail réellement envoyé.
 
-Pour la production (vrai domaine, Cloudflare, e-mails réels, déploiement automatique), suivre `mise-en-production-hetzner.md`.
+Pour le pilote avec de vrais cabinets (e-mails réels, sans données de démonstration), suivre `pilote-en-ligne.md` ; pour la production complète (vrai domaine, Cloudflare, déploiement automatique), `mise-en-production-hetzner.md`.
 
 ## 1. Créer le serveur (5 minutes)
 Console Hetzner Cloud > *Add server* :

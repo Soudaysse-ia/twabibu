@@ -21,21 +21,21 @@ Objectif : **la même expérience visuelle que Doctolib** (clair, bleu, rassuran
 | `primary-hover` | `#2360BA` | Survol |
 | `primary-active` | `#1956B4` | Pression |
 | `brand-logo` | `#1956B4` | Bleu d'origine du fichier logo (fond de la version « fond bleu » uniquement) |
-| `primary-soft` | `#E6EEF9` | Fonds d'icônes, bandeaux info, chip sélectionnée |
+| `primary-soft` | `#F1F5FC` | Fonds d'icônes, bandeaux info, chip sélectionnée |
 | `slot` | `#E6F3FF` | Chips de créneaux (texte `ink`) |
 | `navy` | `#0B2A5B` | Titres H1/H2, bouton « Rechercher », sections sombres (bleu nuit dérivé du logo) |
 | `navy-700` | `#2B4162` | Texte courant, bandeau du profil praticien |
 | `ink` | `#192634` | Texte très contrasté |
-| `text-muted` | `#5D7186` | Textes secondaires |
+| `text-muted` | `#596C80` | Textes secondaires |
 | `surface` | `#FFFFFF` | Cartes, barre de recherche, modales |
-| `background` | `#E8EEF7` | Fond des pages |
+| `background` | `#EEF2F9` | Fond des pages |
 | `background-soft` | `#F3F6FB` | Sections alternées, lignes de tableau |
 | `border` | `#D3DCEA` | Bordures |
 | `accent` (jaune) | `#F5CF66` | Bouton secondaire fort (à utiliser avec parcimonie : le logo est monochrome) |
-| `success` | `#1B9C5A` / `#E3F5EA` | RDV confirmé, profil vérifié, pharmacie ouverte |
-| `warning` | `#D97706` / `#FEF3E2` | En attente, délai dépassé, stock faible |
-| `danger` | `#D23B3B` / `#FBE9E9` | Annulation, erreurs, allergie, non honoré |
-| `pharmacy` | `#0E8A6D` / `#E0F3EE` | Identité du module Pharmacies (croix verte), pharmacies de garde |
+| `success` | `#157B47` / `#E3F5EA` | RDV confirmé, profil vérifié, pharmacie ouverte |
+| `warning` | `#A55A05` / `#FEF3E2` | En attente, délai dépassé, stock faible |
+| `danger` | `#C82E2E` / `#FBE9E9` | Annulation, erreurs, allergie, non honoré |
+| `pharmacy` | `#0C775E` / `#E0F3EE` | Identité du module Pharmacies (croix verte), pharmacies de garde |
 | `calendar-*` | 8 pastels | Couleurs de motifs dans l'agenda |
 
 Règles : fond bleu pâle + cartes blanches ; une seule couleur forte (le bleu du logo) ; le vert `pharmacy` uniquement dans le module pharmacies ; contraste AA. Le blanc sur `#2A6BCB` donne un contraste d'environ 5,2:1 (conforme AA pour le texte courant).

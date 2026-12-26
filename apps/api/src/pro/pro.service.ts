@@ -16,6 +16,7 @@ const proAppointmentInclude = {
   motive: { select: { id: true, name: true, color: true, durationMinutes: true } },
   patientRecord: { select: { id: true, firstName: true, lastName: true, phone: true, email: true, birthDate: true, noShowCount: true, patientProfileId: true } },
   agenda: { select: { id: true, practitioner: { select: { title: true, firstName: true, lastName: true, slug: true, speciality: { select: { slug: true } } } }, practice: { select: { locality: { select: { name: true, slug: true } } } } } },
+  waitlist: { select: { endedAt: true } },
 } satisfies Prisma.AppointmentInclude;
 
 type ProAppointmentRow = Prisma.AppointmentGetPayload<{ include: typeof proAppointmentInclude }>;
@@ -30,6 +31,8 @@ function toProView(a: ProAppointmentRow) {
     source: a.source,
     allowOverlap: a.allowOverlap,
     confirmedByPatientAt: a.confirmedByPatientAt?.toISOString() ?? null,
+    /** AGENDA-11: the patient asked to be told if an earlier time frees up (they may move it themselves). */
+    onWaitlist: !!a.waitlist && !a.waitlist.endedAt,
     notes: a.notes,
     patientMessage: a.patientMessage,
     motive: { id: a.motive.id, name: a.motive.name, color: a.motive.color },

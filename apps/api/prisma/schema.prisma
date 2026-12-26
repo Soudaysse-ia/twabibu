@@ -752,6 +752,7 @@ model Appointment {
 
   events    AppointmentEvent[]
   reminders AppointmentReminder[]
+  waitlist  WaitlistEntry?
 
   @@index([agendaId, startsAt])
   @@index([patientProfileId, startsAt])
@@ -770,6 +771,25 @@ model AppointmentReminder {
   createdAt     DateTime             @default(now()) @db.Timestamptz(3)
 
   @@unique([appointmentId, offsetHours, startsAt])
+}
+
+/// Liste d'attente (BOOK-10, AGENDA-11) : le patient veut être prévenu si un créneau plus tôt se libère pour ce
+/// rendez-vous (même soignant, même motif). Une seule inscription par rendez-vous ; fermée (endedAt) quand le
+/// rendez-vous est déplacé, annulé, trop proche, ou à la demande du patient.
+model WaitlistEntry {
+  id              String      @id @default(uuid(7)) @db.Uuid
+  appointmentId   String      @unique @db.Uuid
+  appointment     Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  /// Dernier créneau proposé par e-mail : le même n'est jamais proposé deux fois
+  lastOfferedSlot DateTime?   @db.Timestamptz(3)
+  lastNotifiedAt  DateTime?   @db.Timestamptz(3)
+  offerCount      Int         @default(0)
+  createdAt       DateTime    @default(now()) @db.Timestamptz(3)
+  endedAt         DateTime?   @db.Timestamptz(3)
+  /// PATIENT | APPOINTMENT_ENDED | TOO_LATE | MAX_OFFERS
+  endReason       String?
+
+  @@index([endedAt])
 }
 
 model AppointmentEvent {

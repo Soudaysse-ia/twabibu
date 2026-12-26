@@ -23,7 +23,7 @@
       "value": "#1956B4"
     },
     "primary-soft": {
-      "value": "#E6EEF9"
+      "value": "#F1F5FC"
     },
     "navy": {
       "value": "#0B2A5B"
@@ -38,13 +38,13 @@
       "value": "#2B4162"
     },
     "text-muted": {
-      "value": "#5D7186"
+      "value": "#596C80"
     },
     "surface": {
       "value": "#FFFFFF"
     },
     "background": {
-      "value": "#E8EEF7"
+      "value": "#EEF2F9"
     },
     "background-soft": {
       "value": "#F3F6FB"
@@ -59,19 +59,19 @@
       "value": "#EEC24A"
     },
     "success": {
-      "value": "#1B9C5A"
+      "value": "#157B47"
     },
     "success-soft": {
       "value": "#E3F5EA"
     },
     "warning": {
-      "value": "#D97706"
+      "value": "#A55A05"
     },
     "warning-soft": {
       "value": "#FEF3E2"
     },
     "danger": {
-      "value": "#D23B3B"
+      "value": "#C82E2E"
     },
     "danger-soft": {
       "value": "#FBE9E9"
@@ -80,7 +80,7 @@
       "value": "#2A6BCB"
     },
     "info-soft": {
-      "value": "#E6EEF9"
+      "value": "#F1F5FC"
     },
     "calendar": {
       "blue": {
@@ -112,7 +112,7 @@
       "value": "#E6F3FF"
     },
     "pharmacy": {
-      "value": "#0E8A6D"
+      "value": "#0C775E"
     },
     "pharmacy-soft": {
       "value": "#E0F3EE"

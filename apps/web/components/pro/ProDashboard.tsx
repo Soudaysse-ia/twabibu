@@ -141,11 +141,13 @@ export function ProDashboard() {
               <ul className="flex flex-col gap-2 text-sm">
                 {d.pending.map((p) => (
                   <li key={p.id}>
-                    <Link href={`/pro/app/agenda?rdv=${p.id}`} className="-mx-2 flex min-h-11 flex-col justify-center rounded-md px-2 py-1 hover:bg-background-soft" aria-label={`Répondre à la demande de ${p.patient.name}`}>
+                    <Link href={`/pro/app/agenda?rdv=${p.id}`} className="-mx-2 flex min-h-11 flex-col justify-center rounded-md px-2 py-1 hover:bg-background-soft">
+                      {/* Read as its visible text, then the action (QA-02: the name must contain what is shown). */}
                       <span className="font-medium text-primary">{p.patient.name}</span>
                       <span className="text-text-muted first-letter:uppercase">
                         {formatDateLong(new Date(p.startsAt))} à {formatTime(new Date(p.startsAt))} · {p.motive}
                       </span>
+                      <span className="sr-only">, répondre à la demande</span>
                     </Link>
                   </li>
                 ))}

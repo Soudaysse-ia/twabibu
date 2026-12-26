@@ -601,3 +601,54 @@ Vérifié : parcours P4 complété (la secrétaire imprime la journée où elle 
 ## Écarts et limites
 - Pas d’export (tableur, agenda du téléphone) ni de choix des colonnes.
 
+# Trente-cinquième lot : le pilote en une commande (5 décembre 2026)
+
+Mettre en ligne la version pilote pour de vrais cabinets. La démo en une commande ne convenait pas : données fictives, code `000000` pour tout le monde, aucun e-mail envoyé.
+
+## Fait
+- **`infra/scripts/pilot-quickstart.sh`** : installe le pilote en mode production sur un Ubuntu 24.04 neuf. Réglages exigés (clé Brevo, expéditeur validé, e-mail du premier administrateur) contrôlés **avant** toute installation ; domaine facultatif (adresse `sslip.io` sinon) ; secrets tirés au hasard sur le serveur ; version figée (`v0.1.0`) pour les fichiers et les images ; compte administrateur créé (`create-admin.ts`, rôle SUPERADMIN) ; alerte d’essai si la surveillance est réglée. Relancé, il garde le `.env` et met à jour ; il refuse un serveur dont le `.env` n’est pas de production.
+- **`deploy.sh`** charge désormais les référentiels en production aussi : sans cela, une base neuve n’avait ni spécialités ni localités et aucun soignant ne pouvait s’inscrire. Le seed n’ajoute que les lignes manquantes et ne crée de données de démonstration qu’en pré-production.
+- **Procédure** `runbooks/pilote-en-ligne.md` : compte Brevo, serveur et « cloud config » à coller, DNS, première connexion au back-office, les trois choses à faire le jour même, l’entrée des cabinets pilotes, les mises à jour.
+
+Vérifié sur Docker, avec des images construites à l’identique des images publiées (site et back-office sans mode démo) et une fausse clé Brevo (aucun e-mail envoyé) : installation complète en mode production, tous les services sains, sauvegarde avant migrations, 31 spécialités, 25 localités et 18 médicaments chargés, aucun soignant ni pharmacie de démonstration, un administrateur, pages `/demo`, documentation de l’API et boîte de messages de test fermées, `robots.txt` fermé ; refus sans clé Brevo (rien installé) ; seconde exécution : `.env` gardé, nouvelle sauvegarde, administrateur non dupliqué.
+
+## Écarts et limites
+- La version `v0.1.0` doit être publiée (tag Git) pour que les images existent sur GitHub Packages.
+- Le serveur, le compte Brevo et le domaine restent à créer par l’équipe.
+
+# Trente-quatrième lot : audit d’accessibilité (29 novembre 2026)
+
+QA-02, partie automatique : vérifier à chaque modification que les pages restent utilisables au clavier, au lecteur d’écran et avec une vue faible.
+
+## Fait
+- **Audit axe** (`apps/web/e2e/accessibility.e2e.ts`, `@axe-core/playwright` 4.14.0, version publiée depuis plus d’un mois) : règles WCAG 2.1 A et AA, plus la présence d’un titre de premier niveau, sur 11 pages publiques (accueil, recherche, profil, page spécialité × ville, pharmacies de garde, annuaire des pharmacies, aide, contact, connexion, page soignants, inscription soignant) à l’ordinateur et au téléphone, et 6 pages de Twabibu Pro (accueil, agenda, patients, réglages, profil public, cabinet). Il tourne avec les autres parcours, en CI.
+- **Corrections** :
+  - titre de premier niveau sur les pages de connexion (patient, Pro, Pharma) et d’inscription soignant ;
+  - agenda : chaque rendez-vous est nommé par son texte visible (heure, patient, motif, gardé pour les lecteurs d’écran sur les blocs courts, statut) au lieu d’une étiquette différente ; les rendez-vous terminés ou non honorés passent sur fond blanc au lieu d’être pâlis jusqu’à l’illisible ;
+  - crédit de la carte lisible et souligné ;
+  - texte blanc franc sur les bandeaux bleus (accueil, onglets des îles).
+- **Couleurs du thème** : 7 couleurs restent sous le contraste de 4,5 sur leur fond pâle. Les modifier demande l’accord de l’équipe (CLAUDE.md §9) ; une proposition chiffrée est dans le backlog (QA-02). D’ici là, l’audit tolère ces paires de couleurs exactes et rien d’autre.
+
+Vérifié : 22 parcours Playwright (dont les 3 de l’audit), 148 tests de l’API.
+
+## Écarts et limites
+- L’audit automatique ne remplace pas un passage au lecteur d’écran (TalkBack sur Android, le plus courant aux Comores) par une personne.
+- Pages non encore auditées : tunnel de réservation, « Mon compte », Twabibu Pharma, back-office.
+
+
+# Trente-sixième lot : liste d’attente, « Mes données » et thème accessible (26 décembre 2026)
+
+Rapprocher Twabibu de Doctolib sur deux points que les patients utilisent tous les jours, avant la mise en ligne du pilote.
+
+## Fait
+- **Liste d’attente (BOOK-10)** : sur chaque rendez-vous à venir de « Mes rendez-vous », « Être prévenu » si un créneau plus tôt se libère. Toutes les 15 minutes, avec les rappels, le moteur cherche le premier horaire libre en ligne chez le même soignant pour le même motif. S’il est au moins 1 h plus tôt, un e-mail part (sans motif), avec un lien qui ouvre « Déplacer mon rendez-vous » et tient déjà cet horaire s’il est encore libre. Au plus un e-mail toutes les 3 h, jamais de 21:00 à 07:00, jamais deux fois le même horaire, 5 au plus. L’inscription se ferme quand le rendez-vous est déplacé ou annulé, quand le délai pour le déplacer en ligne est passé, ou à la demande du patient. Table `WaitlistEntry` (une par rendez-vous), règles pures dans `apps/api/src/waitlist/waitlist-rules.ts`.
+- **Côté cabinet (AGENDA-11, en partie)** : badge « Veut un créneau plus tôt » dans le tiroir du rendez-vous.
+- **« Mes données » (ACCOUNT-05)** dans « Mon profil » : téléchargement d’un fichier JSON (compte, profil, rendez-vous, ordonnances, commandes, partages et accès au dossier, préférences) et suppression du compte. La suppression est refusée tant qu’un rendez-vous ou une commande est à venir ; ensuite identité, coordonnées et proches sont effacés, les connexions fermées, les partages du dossier retirés, le compte marqué supprimé et l’action journalisée. Les dossiers des cabinets et des pharmacies restent chez eux.
+- **Thème** : les 7 couleurs trop pâles de l’audit QA-02 sont foncées comme proposé ; l’audit ne tolère plus aucune paire.
+
+Vérifié : tests des règles de la liste d’attente, test d’intégration (inscription, refus pour un autre compte, un seul e-mail, arrêt, fermeture après annulation), test de suppression du compte.
+
+## Écarts et limites
+- Le cabinet ne voit pas encore la liste complète des patients en attente et ne peut pas leur proposer un horaire lui-même.
+- Pas d’inscription sans rendez-vous (« prévenez-moi dès qu’il y a de la place »).
+- L’export n’existe qu’en JSON (pas de PDF).

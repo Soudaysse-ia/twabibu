@@ -39,6 +39,8 @@ export interface ProAppointment {
   source: 'ONLINE' | 'PRACTICE' | 'PHONE' | 'WALK_IN';
   allowOverlap: boolean;
   confirmedByPatientAt: string | null;
+  /** The patient is on the waiting list for an earlier time (AGENDA-11). */
+  onWaitlist?: boolean;
   notes: string | null;
   patientMessage: string | null;
   motive: { id: string; name: string; color: string };

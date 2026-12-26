@@ -8,6 +8,7 @@ export function SignInPanel({ next }: { next: string }) {
   const router = useRouter();
   return (
     <EmailOtpForm
+      heading={1}
       title="Connectez-vous ou créez votre compte"
       onDone={() => {
         router.replace(next);
