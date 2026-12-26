@@ -12,7 +12,7 @@ import type { AvailabilityDays, PatientAppointment } from '@/lib/types';
 const WINDOW = 14;
 
 /** Free slots of the same practitioner and motive, then a confirmation showing old and new time. */
-export function RescheduleView({ appointment: a }: { appointment: PatientAppointment }) {
+export function RescheduleView({ appointment: a, preferred }: { appointment: PatientAppointment; preferred?: string }) {
   const router = useRouter();
   const [days, setDays] = useState<AvailabilityDays['days']>([]);
   const [until, setUntil] = useState<string | null>(null);
@@ -44,6 +44,15 @@ export function RescheduleView({ appointment: a }: { appointment: PatientAppoint
   useEffect(() => {
     void load(toDateKey(new Date()), true);
   }, [load]);
+
+  // Opened from a waiting-list e-mail: hold the time it offered, if it is still free (BOOK-10).
+  const [preferredTried, setPreferredTried] = useState(false);
+  useEffect(() => {
+    if (!preferred || preferredTried || loading || !until) return;
+    setPreferredTried(true);
+    if (days.some((d) => d.slots.some((s) => s.startsAt === preferred))) void pick(preferred);
+    else setError('Le créneau proposé dans l’e-mail vient d’être pris. Voici les autres horaires libres.');
+  }, [preferred, preferredTried, loading, until, days]);
 
   async function pick(startsAt: string) {
     setError(null);

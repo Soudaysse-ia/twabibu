@@ -9,10 +9,12 @@ import type { PatientAppointment } from '@/lib/types';
 export const metadata: Metadata = { title: 'Déplacer mon rendez-vous', robots: { index: false } };
 
 /** The patient picks another slot with the same practitioner and motive (SPEC-03, BOOK-08). */
-export default async function ReschedulePage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ReschedulePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ creneau?: string }> }) {
   const { id } = await params;
+  const { creneau } = await searchParams;
+  const preferred = creneau && !Number.isNaN(Date.parse(creneau)) ? new Date(creneau).toISOString() : undefined;
   const res = await apiGet<PatientAppointment[]>('/v1/me/appointments?scope=upcoming');
-  if (!res.ok && (res.status === 401 || res.status === 403)) redirect(`/connexion?next=/mon-compte/rendez-vous/${id}/deplacer`);
+  if (!res.ok && (res.status === 401 || res.status === 403)) redirect(`/connexion?next=${encodeURIComponent(`/mon-compte/rendez-vous/${id}/deplacer${preferred ? `?creneau=${preferred}` : ''}`)}`);
   const appointment = res.ok ? res.data.find((a) => a.id === id) : undefined;
   if (!appointment) notFound();
   return (
@@ -21,7 +23,7 @@ export default async function ReschedulePage({ params }: { params: Promise<{ id:
         ← Mes rendez-vous
       </Link>
       <h1 className="text-2xl font-bold">Déplacer mon rendez-vous</h1>
-      <RescheduleView appointment={appointment} />
+      <RescheduleView appointment={appointment} preferred={preferred} />
     </Container>
   );
 }

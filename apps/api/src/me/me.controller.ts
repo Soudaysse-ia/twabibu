@@ -125,4 +125,12 @@ export class MeController {
   cancel(@CurrentUser() user: SessionUser, @Param('id', new ParseUUIDPipe()) id: string) {
     return this.me.cancel(user, id);
   }
+
+  @Post('delete-account')
+  @HttpCode(200)
+  @UseGuards(PatientGuard)
+  @ApiOperation({ summary: 'Supprime le compte patient (ACCOUNT-05) une fois les rendez-vous et commandes à venir annulés.' })
+  deleteAccount(@CurrentUser() user: SessionUser) {
+    return this.me.deleteAccount(user);
+  }
 }

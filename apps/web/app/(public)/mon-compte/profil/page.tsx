@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { Container } from '@twabibu/ui';
 import { DeviceSessions } from '@/components/account/DeviceSessions';
+import { MyData } from '@/components/account/MyData';
 import { ProfileForm, type LocalityOption, type PatientProfileView } from '@/components/account/ProfileForm';
 import { LogoutButton } from '@/components/LogoutButton';
 import { ReminderPreference } from '@/components/ReminderPreference';
@@ -9,7 +10,7 @@ import { apiGet } from '@/lib/api-server';
 
 export const metadata: Metadata = { title: 'Mon profil', robots: { index: false } };
 
-/** SPEC-04 « Mon profil » (ACCOUNT-03): identity, address, insurance, reminders and signed-in devices. */
+/** SPEC-04 « Mon profil » (ACCOUNT-03): identity, address, insurance, reminders, signed-in devices and « Mes données » (ACCOUNT-05). */
 export default async function MyProfilePage() {
   const [profile, localities] = await Promise.all([
     apiGet<PatientProfileView>('/v1/me/profile'),
@@ -32,6 +33,7 @@ export default async function MyProfilePage() {
       <ProfileForm initial={profile.data} localities={localities.ok ? localities.data : []} />
       <ReminderPreference />
       <DeviceSessions />
+      <MyData />
     </Container>
   );
 }

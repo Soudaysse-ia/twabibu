@@ -635,3 +635,20 @@ Vérifié : 22 parcours Playwright (dont les 3 de l’audit), 148 tests de l’A
 - L’audit automatique ne remplace pas un passage au lecteur d’écran (TalkBack sur Android, le plus courant aux Comores) par une personne.
 - Pages non encore auditées : tunnel de réservation, « Mon compte », Twabibu Pharma, back-office.
 
+
+# Trente-sixième lot : liste d’attente, « Mes données » et thème accessible (26 décembre 2026)
+
+Rapprocher Twabibu de Doctolib sur deux points que les patients utilisent tous les jours, avant la mise en ligne du pilote.
+
+## Fait
+- **Liste d’attente (BOOK-10)** : sur chaque rendez-vous à venir de « Mes rendez-vous », « Être prévenu » si un créneau plus tôt se libère. Toutes les 15 minutes, avec les rappels, le moteur cherche le premier horaire libre en ligne chez le même soignant pour le même motif. S’il est au moins 1 h plus tôt, un e-mail part (sans motif), avec un lien qui ouvre « Déplacer mon rendez-vous » et tient déjà cet horaire s’il est encore libre. Au plus un e-mail toutes les 3 h, jamais de 21:00 à 07:00, jamais deux fois le même horaire, 5 au plus. L’inscription se ferme quand le rendez-vous est déplacé ou annulé, quand le délai pour le déplacer en ligne est passé, ou à la demande du patient. Table `WaitlistEntry` (une par rendez-vous), règles pures dans `apps/api/src/waitlist/waitlist-rules.ts`.
+- **Côté cabinet (AGENDA-11, en partie)** : badge « Veut un créneau plus tôt » dans le tiroir du rendez-vous.
+- **« Mes données » (ACCOUNT-05)** dans « Mon profil » : téléchargement d’un fichier JSON (compte, profil, rendez-vous, ordonnances, commandes, partages et accès au dossier, préférences) et suppression du compte. La suppression est refusée tant qu’un rendez-vous ou une commande est à venir ; ensuite identité, coordonnées et proches sont effacés, les connexions fermées, les partages du dossier retirés, le compte marqué supprimé et l’action journalisée. Les dossiers des cabinets et des pharmacies restent chez eux.
+- **Thème** : les 7 couleurs trop pâles de l’audit QA-02 sont foncées comme proposé ; l’audit ne tolère plus aucune paire.
+
+Vérifié : tests des règles de la liste d’attente, test d’intégration (inscription, refus pour un autre compte, un seul e-mail, arrêt, fermeture après annulation), test de suppression du compte.
+
+## Écarts et limites
+- Le cabinet ne voit pas encore la liste complète des patients en attente et ne peut pas leur proposer un horaire lui-même.
+- Pas d’inscription sans rendez-vous (« prévenez-moi dès qu’il y a de la place »).
+- L’export n’existe qu’en JSON (pas de PDF).

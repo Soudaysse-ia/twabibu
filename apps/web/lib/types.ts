@@ -112,6 +112,8 @@ export interface PatientAppointment {
   practitioner: { name: string; slug: string; speciality: string; url: string };
   practice: { name: string; addressLine: string; locality: string; island: string; phone: string | null; lat: number | null; lng: number | null };
   cancellation: { allowed: boolean; deadline: string };
+  /** Waiting list (BOOK-10): told by e-mail when an earlier time frees up. */
+  waitlist?: { active: boolean; available: boolean };
 }
 
 export interface AvailabilityDays {

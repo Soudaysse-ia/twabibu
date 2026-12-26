@@ -86,6 +86,7 @@ export function AppointmentDrawer({ appointment, onClose, onChanged }: { appoint
           <Badge>{SOURCE_LABEL[appointment.source]}</Badge>
           {appointment.allowOverlap ? <Badge tone="warning">Surbooking</Badge> : null}
           {appointment.confirmedByPatientAt ? <Badge tone="success">Présence confirmée</Badge> : null}
+          {appointment.onWaitlist ? <Badge tone="info">Veut un créneau plus tôt</Badge> : null}
         </div>
 
         <ul className="grid gap-2 text-sm text-text">

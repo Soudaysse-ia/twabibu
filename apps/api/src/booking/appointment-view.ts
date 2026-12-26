@@ -1,14 +1,17 @@
 import type { Prisma } from '@prisma/client';
+import { canJoinWaitlist } from '../waitlist/waitlist-rules.js';
 
 export const appointmentInclude = {
-  motive: { select: { id: true, name: true, cancellationDeadlineHours: true, instructions: true, priceKmf: true } },
+  motive: { select: { id: true, name: true, cancellationDeadlineHours: true, instructions: true, priceKmf: true, isOnline: true, isActive: true } },
   agenda: {
     select: {
+      onlineBookingEnabled: true,
       practitioner: { select: { slug: true, title: true, firstName: true, lastName: true, speciality: { select: { slug: true, name: true } } } },
       practice: { select: { name: true, addressLine: true, phone: true, lat: true, lng: true, locality: { select: { slug: true, name: true, island: { select: { name: true } } } } } },
     },
   },
   patientRecord: { select: { firstName: true, lastName: true, relativeId: true } },
+  waitlist: { select: { endedAt: true } },
 } satisfies Prisma.AppointmentInclude;
 
 export type AppointmentRow = Prisma.AppointmentGetPayload<{ include: typeof appointmentInclude }>;
@@ -52,6 +55,11 @@ export function toPatientView(a: AppointmentRow, now = new Date()) {
     cancellation: {
       allowed: active && a.startsAt > now && deadline > now,
       deadline: deadline.toISOString(),
+    },
+    /** Waiting list (BOOK-10): told by e-mail when an earlier time frees up with the same practitioner and motive. */
+    waitlist: {
+      active: !!a.waitlist && !a.waitlist.endedAt && active,
+      available: a.motive.isActive && a.motive.isOnline && a.agenda.onlineBookingEnabled && canJoinWaitlist({ status: a.status, startsAt: a.startsAt, moveDeadline: deadline }, now),
     },
   };
 }

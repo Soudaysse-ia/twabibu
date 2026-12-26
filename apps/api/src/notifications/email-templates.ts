@@ -65,6 +65,13 @@ export interface ReminderEmailData extends AppointmentEmailData {
   preferencesUrl?: string;
 }
 
+export interface WaitlistOfferEmailData extends AppointmentEmailData {
+  /** The earlier free time. */
+  slotStartsAt: Date;
+  /** Stops the alerts for this appointment, from the account. */
+  stopUrl: string;
+}
+
 export const emailTemplates = {
   otp: (code: string): RenderedEmail => ({
     subject: `Votre code Twabibu : ${code}`,
@@ -117,6 +124,32 @@ export const emailTemplates = {
           links,
         ],
         { label: 'Voir toutes les disponibilités', url: d.manageUrl },
+      ),
+    };
+  },
+
+  /**
+   * Waiting list (BOOK-10): an earlier time is free with the same practitioner. The slot is not held: whoever moves
+   * first gets it, and the e-mail says so. No motive in the message (SPEC-08 §Règles).
+   */
+  waitlistOffer: (d: WaitlistOfferEmailData): RenderedEmail => {
+    const earlier = when(d.slotStartsAt);
+    const current = when(d.startsAt);
+    const note = 'Ce créneau n’est pas réservé pour vous : le premier patient qui le choisit l’obtient.';
+    return {
+      subject: `Un créneau plus tôt est libre : ${earlier}`,
+      text: `Bonjour ${d.firstName},\n\nUn créneau plus tôt s’est libéré avec ${d.practitionerName} :\n\n${earlier}\n${d.address}\n\nVotre rendez-vous actuel : ${current}. Il n’est annulé qu’une fois le nouvel horaire confirmé.\n${note}\n\nAvancer mon rendez-vous : ${d.manageUrl}\nNe plus être prévenu : ${d.stopUrl}\n\nTwabibu, à vos côtés dans chaque temps de soin.`,
+      html: layout(
+        'Un créneau plus tôt s’est libéré',
+        [
+          `Bonjour ${esc(d.firstName)},`,
+          `Un créneau plus tôt s’est libéré avec ${esc(d.practitionerName)} :`,
+          `<strong style="color:#0B2A5B">${earlier}<br>${esc(d.address)}</strong>`,
+          `Votre rendez-vous actuel : ${current}. Il n’est annulé qu’une fois le nouvel horaire confirmé.`,
+          esc(note),
+          `<span style="font-size:12px;color:#596C80"><a href="${esc(d.stopUrl)}" style="color:#596C80">Ne plus être prévenu pour ce rendez-vous</a></span>`,
+        ],
+        { label: 'Avancer mon rendez-vous', url: d.manageUrl },
       ),
     };
   },
