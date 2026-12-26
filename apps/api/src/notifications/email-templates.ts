@@ -32,15 +32,15 @@ function layout(title: string, paragraphs: string[], cta?: { label: string; url:
   const button = cta
     ? `<p style="margin:22px 0"><a href="${esc(cta.url)}" style="display:inline-block;background:#2A6BCB;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:8px;font-size:14px">${esc(cta.label)}</a></p>`
     : '';
-  return `<!doctype html><html lang="fr"><body style="margin:0;background:#E8EEF7;font-family:Roboto,Arial,sans-serif">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#E8EEF7;padding:24px 12px"><tr><td align="center">
+  return `<!doctype html><html lang="fr"><body style="margin:0;background:#EEF2F9;font-family:Roboto,Arial,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF2F9;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden">
 <tr><td style="background:#2A6BCB;padding:18px 24px;color:#ffffff;font-family:Montserrat,Arial,sans-serif;font-size:22px;font-weight:800">Twabibu</td></tr>
 <tr><td style="padding:24px">
 <h1 style="margin:0 0 16px;font-family:Montserrat,Arial,sans-serif;font-size:20px;color:#0B2A5B">${esc(title)}</h1>
 ${body}${button}
 </td></tr>
-<tr><td style="padding:16px 24px;background:#F3F6FB;font-size:12px;line-height:18px;color:#5D7186">À vos côtés, dans chaque temps de soin.<br>En cas d’urgence, rendez-vous à l’hôpital le plus proche. Ce message est automatique, merci de ne pas y répondre.</td></tr>
+<tr><td style="padding:16px 24px;background:#F3F6FB;font-size:12px;line-height:18px;color:#596C80">À vos côtés, dans chaque temps de soin.<br>En cas d’urgence, rendez-vous à l’hôpital le plus proche. Ce message est automatique, merci de ne pas y répondre.</td></tr>
 </table></td></tr></table></body></html>`;
 }
 
@@ -71,7 +71,7 @@ export const emailTemplates = {
     text: `Votre code de connexion Twabibu est ${code}.\nIl est valable 5 minutes. Ne le communiquez à personne : Twabibu ne vous le demandera jamais.`,
     html: layout('Votre code de connexion', [
       'Saisissez ce code sur Twabibu pour continuer :',
-      `<span style="display:inline-block;font-size:30px;letter-spacing:8px;font-weight:bold;color:#0B2A5B;background:#E6EEF9;padding:10px 16px;border-radius:8px">${esc(code)}</span>`,
+      `<span style="display:inline-block;font-size:30px;letter-spacing:8px;font-weight:bold;color:#0B2A5B;background:#F1F5FC;padding:10px 16px;border-radius:8px">${esc(code)}</span>`,
       'Il est valable 5 minutes. Ne le communiquez à personne : Twabibu ne vous le demandera jamais.',
     ]),
   }),
@@ -128,7 +128,7 @@ export const emailTemplates = {
   appointmentReminder: (d: ReminderEmailData): RenderedEmail => {
     const details = `${when(d.startsAt)}<br>${esc(d.practitionerName)}<br>${esc(d.address)}`;
     const cancel = `Vous ne pouvez pas venir ? <a href="${esc(d.manageUrl)}" style="color:#2A6BCB">Annulez votre rendez-vous</a> pour libérer la place.`;
-    const stop = d.preferencesUrl ? `<span style="font-size:12px;color:#5D7186">Vous ne souhaitez plus de rappels ? <a href="${esc(d.preferencesUrl)}" style="color:#5D7186">Réglez vos préférences</a>.</span>` : null;
+    const stop = d.preferencesUrl ? `<span style="font-size:12px;color:#596C80">Vous ne souhaitez plus de rappels ? <a href="${esc(d.preferencesUrl)}" style="color:#596C80">Réglez vos préférences</a>.</span>` : null;
     const textLines = [
       `Bonjour ${d.firstName},`,
       '',

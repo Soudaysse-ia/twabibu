@@ -27,7 +27,7 @@ export async function PrescriptionDocument({ doc }: { doc: PrescriptionDoc }) {
 
       <div className="flex flex-wrap justify-between gap-2">
         <p>
-          <span className="text-[#5D7186]">Patient :</span>{' '}
+          <span className="text-[#596C80]">Patient :</span>{' '}
           <strong>
             {doc.patient ? `${doc.patient.firstName} ${doc.patient.lastName}` : '—'}
           </strong>
@@ -49,17 +49,17 @@ export async function PrescriptionDocument({ doc }: { doc: PrescriptionDoc }) {
                 {!l.substitutable ? <span className="ml-2 text-[11px] font-bold uppercase">Non substituable</span> : null}
               </p>
               <p>{l.posologyText}</p>
-              <p className="text-[#5D7186]">
+              <p className="text-[#596C80]">
                 {[l.durationDays ? `Pendant ${l.durationDays} jour${l.durationDays > 1 ? 's' : ''}` : null, l.quantity ? `${l.quantity} boîte${l.quantity > 1 ? 's' : ''}` : null].filter(Boolean).join(' · ')}
               </p>
             </div>
           </li>
         ))}
       </ol>
-      {doc.notes ? <p className="text-[#5D7186]">Note au pharmacien : {doc.notes}</p> : null}
+      {doc.notes ? <p className="text-[#596C80]">Note au pharmacien : {doc.notes}</p> : null}
 
       <footer className="mt-4 flex items-end justify-between gap-4 border-t border-[#D3DCEA] pt-4">
-        <div className="text-[11px] text-[#5D7186]">
+        <div className="text-[11px] text-[#596C80]">
           <p>Signée électroniquement sur Twabibu{signed ? ` le ${signed.toLocaleDateString('fr-FR', { timeZone: 'Indian/Comoro' })}` : ''}.</p>
           {doc.expiresAt ? <p>Valable jusqu’au {new Date(doc.expiresAt).toLocaleDateString('fr-FR', { timeZone: 'Indian/Comoro' })}.</p> : null}
           {doc.qrCode ? (

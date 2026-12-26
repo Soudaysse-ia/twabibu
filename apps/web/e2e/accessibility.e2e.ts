@@ -10,20 +10,10 @@ const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 
 /**
  * Contrast gaps that come from the theme colours themselves (docs/02-design/design-tokens.json), not from a page.
- * Changing the tokens is the team's decision (CLAUDE.md §9): a proposal is in docs/05-roadmap/backlog-epics.md (QA-02).
- * Until then these exact pairs are tolerated; any other pair, or any other kind of problem, fails the audit.
+ * The theme was darkened to reach 4.5:1 on 26/12/2026 (QA-02), so no pair is tolerated any more.
+ * Add a pair here only with a written decision in docs/05-roadmap/backlog-epics.md.
  */
-const KNOWN_TOKEN_PAIRS = [
-  ['#1b9c5a', '#e3f5ea'], // success on success-soft
-  ['#2a6bcb', '#e6eef9'], // primary on primary-soft
-  ['#2a6bcb', '#e8eef7'], // primary on background
-  ['#5d7186', '#e8eef7'], // text-muted on background
-  ['#5d7186', '#e6eef9'], // text-muted on primary-soft
-  ['#ffffff', '#0e8a6d'], // white on pharmacy
-  ['#0e8a6d', '#e0f3ee'], // pharmacy on pharmacy-soft
-  ['#d97706', '#fef3e2'], // warning on warning-soft
-  ['#d23b3b', '#fbe9e9'], // danger on danger-soft
-];
+const KNOWN_TOKEN_PAIRS: Array<[string, string]> = [];
 const knownTokenGap = (message: string) =>
   KNOWN_TOKEN_PAIRS.some(([fg, bg]) => message.includes(`foreground color: ${fg}, background color: ${bg}`));
 
