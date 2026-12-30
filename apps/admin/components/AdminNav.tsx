@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { BadgeCheck, Bell, BookOpen, Building2, CalendarClock, Flag, LayoutDashboard, LogOut, Megaphone, MessageSquareWarning, ScrollText, Store, Users } from 'lucide-react';
+import { BadgeCheck, Bell, BookOpen, Building2, CalendarClock, LayoutDashboard, LogOut, Megaphone, MessageSquareWarning, ScrollText, Store, Users } from 'lucide-react';
 import { cn } from '@twabibu/ui';
 import { api } from '@/lib/api';
 
@@ -18,7 +18,6 @@ const ITEMS = [
   { href: '/notifications', label: 'Notifications', icon: Bell, area: 'notifications' },
   { href: '/signalements', label: 'Signalements', icon: MessageSquareWarning, area: 'reports' },
   { href: '/journal', label: 'Journal d’audit', icon: ScrollText, area: 'audit' },
-  { href: '/options', label: 'Options', icon: Flag, area: 'flags' },
 ];
 
 /** Only the areas the admin's roles open are listed (the API enforces them anyway). */

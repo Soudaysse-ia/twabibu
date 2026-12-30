@@ -1,14 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { Card, cn } from '@twabibu/ui';
-import { api, errorMessage } from '@/lib/api';
 import { dateTime, fieldClass } from '@/lib/ui';
-import { Empty, Loading, Notice, PageTitle } from './Page';
+import { Empty, Loading, PageTitle } from './Page';
 import { useApi } from './useApi';
 
 interface AuditRow { id: string; at: string; actor: string; action: string; entityType: string; entityId: string | null; ip: string | null; changes: unknown }
-interface Flag { key: string; enabled: boolean; description: string | null }
 
 export function AuditLog() {
   const [f, setF] = useState({ actor: '', action: '', entityType: '', from: '', to: '' });
@@ -42,41 +39,3 @@ export function AuditLog() {
   );
 }
 
-export function FeatureFlags() {
-  const { data, error, setData } = useApi<Flag[]>('/v1/admin/flags');
-  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
-  if (!data) return <Loading error={error} />;
-  async function toggle(flag: Flag) {
-    try {
-      setData(await api<Flag[]>(`/v1/admin/flags/${flag.key}`, { method: 'PUT', body: { enabled: !flag.enabled } }));
-      setNotice({ ok: true, text: `${flag.key} ${flag.enabled ? 'désactivée' : 'activée'}.` });
-    } catch (e) {
-      setNotice({ ok: false, text: errorMessage(e) });
-    }
-  }
-  return (
-    <>
-      <PageTitle title="Options de fonctionnalités" />
-      <p className="mb-3 text-sm text-text-muted">Activation globale. Une option activée ne fait rien tant que la fonctionnalité n’est pas livrée.</p>
-      <Notice message={notice} />
-      {data.length === 0 ? <Empty>Aucune option.</Empty> : (
-        <ul className="mt-3 flex flex-col gap-2">
-          {data.map((f) => (
-            <li key={f.key}>
-              <Card className="flex flex-wrap items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="font-mono text-sm font-bold text-ink">{f.key}</p>
-                  <p className="text-sm text-text">{f.description}</p>
-                </div>
-                <label className={cn('flex min-h-11 cursor-pointer items-center gap-2 rounded-pill border px-4 text-sm font-medium', f.enabled ? 'border-success bg-success-soft text-success' : 'border-border')}>
-                  <input type="checkbox" role="switch" checked={f.enabled} onChange={() => toggle(f)} className="size-4 accent-primary" />
-                  {f.enabled ? 'Activée' : 'Désactivée'}
-                </label>
-              </Card>
-            </li>
-          ))}
-        </ul>
-      )}
-    </>
-  );
-}

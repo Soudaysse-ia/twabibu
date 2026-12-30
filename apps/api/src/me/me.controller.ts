@@ -27,6 +27,12 @@ const ProfileSchema = z.object({
 const ScopeSchema = z.object({ scope: z.enum(['upcoming', 'past']).default('upcoming') });
 const PreferencesSchema = z.object({ reminders: z.boolean() });
 
+const PatientProfileSchema = z.object({
+  firstName: z.string().trim().min(1).max(60),
+  lastName: z.string().trim().min(1).max(60),
+  birthDate,
+});
+
 @ApiTags('me')
 @Controller('v1/me')
 export class MeController {
@@ -132,5 +138,13 @@ export class MeController {
   @ApiOperation({ summary: 'Supprime le compte patient (ACCOUNT-05) une fois les rendez-vous et commandes à venir annulés.' })
   deleteAccount(@CurrentUser() user: SessionUser) {
     return this.me.deleteAccount(user);
+  }
+
+  @Post('patient-profile')
+  @HttpCode(201)
+  @UseGuards(AuthGuard)
+  @ApiOperation({ summary: 'Ajoute un profil patient à un compte Pro ou Pharma, pour prendre rendez-vous pour soi.' })
+  createPatientProfile(@CurrentUser() user: SessionUser, @Body(new ZodValidationPipe(PatientProfileSchema)) body: z.infer<typeof PatientProfileSchema>) {
+    return this.me.createPatientProfile(user, body);
   }
 }
