@@ -190,7 +190,7 @@ export class MeService {
     const view = toPatientView(a);
     if (!view.cancellation.allowed) {
       if (a.status !== 'CONFIRMED' && a.status !== 'PENDING_VALIDATION') throw new ApiException('CONFLICT', 'Appointment cannot be cancelled');
-      throw new ApiException('CANCELLATION_DEADLINE_PASSED', 'Online cancellation deadline passed', { practicePhone: a.agenda.practice.phone });
+      throw new ApiException('CANCELLATION_DEADLINE_PASSED', 'Online cancellation deadline passed', { practicePhone: a.agenda.practice.phone ?? a.agenda.practitioner.organization.phone });
     }
     await this.prisma.appointment.update({
       where: { id: a.id },
@@ -205,6 +205,19 @@ export class MeService {
     const updated = await this.prisma.appointment.findUniqueOrThrow({ where: { id: a.id }, include: appointmentInclude });
     return toPatientView(updated);
   }
+  /**
+   * A Twabibu Pro or Pharma account books for itself (bug found 30/12/2026): it gets a patient profile on the same
+   * account, so the practitioner or secretary does not need a second e-mail address to see a doctor.
+   */
+  async createPatientProfile(user: SessionUser, input: { firstName: string; lastName: string; birthDate: string }) {
+    if (user.patientProfileId) throw new ApiException('CONFLICT', 'This account already has a patient profile');
+    await this.prisma.patientProfile.create({
+      data: { userId: user.id, firstName: input.firstName, lastName: input.lastName, birthDate: new Date(`${input.birthDate}T00:00:00Z`) },
+    });
+    await this.prisma.auditLog.create({ data: { actorUserId: user.id, action: 'patient.profile_added', entityType: 'User', entityId: user.id } });
+    return this.me({ ...user });
+  }
+
   /**
    * ACCOUNT-05 « Supprimer mon compte ». Refused while an appointment or an order is still to come (the patient cancels
    * them first, so no practice or pharmacy is left waiting). Then: sessions closed, sharing of the medical record with

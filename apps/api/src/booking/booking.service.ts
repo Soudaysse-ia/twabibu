@@ -64,11 +64,15 @@ export class BookingService {
       throw new ApiException('SLOT_LOCK_EXPIRED', 'Slot is no longer held for you');
     }
     const motive = await this.loadMotive(input.agendaId, input.motiveId);
-    const agenda = motive.agenda;
-    const organizationId = agenda.practitioner.organizationId;
     const profile = await this.prisma.patientProfile.findUniqueOrThrow({ where: { id: profileId }, include: { user: { select: { phone: true, email: true } } } });
 
+    // Checked before anything is written: a refused booking must not leave a new relative behind.
+    if (!(await this.availability.isBookable(input.agendaId, input.motiveId, input.startsAt, { source: 'ONLINE', patientProfileId: profileId, bookingSessionId }))) {
+      throw new ApiException(motive.newPatientsAllowed ? 'SLOT_UNAVAILABLE' : 'NEW_PATIENTS_NOT_ACCEPTED', 'Slot unavailable');
+    }
+
     // Who is the appointment for?
+    let createdRelativeId: string | null = null;
     let person: { firstName: string; lastName: string; birthDate: Date; relativeId: string | null };
     if (input.relativeId) {
       const relative = await this.prisma.relative.findFirst({ where: { id: input.relativeId, patientProfileId: profileId } });
@@ -78,15 +82,35 @@ export class BookingService {
       const relative = await this.prisma.relative.create({
         data: { patientProfileId: profileId, ...input.newRelative, birthDate: new Date(`${input.newRelative.birthDate}T00:00:00Z`) },
       });
+      createdRelativeId = relative.id;
       person = { ...relative, relativeId: relative.id };
     } else {
       person = { firstName: profile.firstName, lastName: profile.lastName, birthDate: profile.birthDate, relativeId: null };
     }
 
-    if (!(await this.availability.isBookable(input.agendaId, input.motiveId, input.startsAt, { source: 'ONLINE', patientProfileId: profileId, bookingSessionId }))) {
-      throw new ApiException(motive.newPatientsAllowed ? 'SLOT_UNAVAILABLE' : 'NEW_PATIENTS_NOT_ACCEPTED', 'Slot unavailable');
+    try {
+      return await this.createAppointment(input, user, bookingSessionId, motive, profile, person);
+    } catch (error) {
+      // The booking was refused after a new relative was added: take it back, with the practice file made for it.
+      if (createdRelativeId) {
+        await this.prisma.patientRecord.deleteMany({ where: { relativeId: createdRelativeId, appointments: { none: {} } } });
+        await this.prisma.relative.deleteMany({ where: { id: createdRelativeId } });
+      }
+      throw error;
     }
+  }
 
+  private async createAppointment(
+    input: BookingInput,
+    user: SessionUser,
+    bookingSessionId: string,
+    motive: Awaited<ReturnType<BookingService['loadMotive']>>,
+    profile: { firstName: string; lastName: string; birthDate: Date; user: { phone: string | null; email: string | null } },
+    person: { firstName: string; lastName: string; birthDate: Date; relativeId: string | null },
+  ) {
+    const profileId = user.patientProfileId!;
+    const agenda = motive.agenda;
+    const organizationId = agenda.practitioner.organizationId;
     // The practice's file for this person (created on first booking, SPEC-06 §2).
     const record =
       (await this.prisma.patientRecord.findFirst({ where: { organizationId, patientProfileId: profileId, relativeId: person.relativeId, deletedAt: null, mergedIntoId: null } })) ??
@@ -166,7 +190,7 @@ export class BookingService {
     const view = toPatientView(old);
     if (!view.cancellation.allowed) {
       if (old.status !== 'CONFIRMED' && old.status !== 'PENDING_VALIDATION') throw new ApiException('CONFLICT', 'Appointment cannot be moved');
-      throw new ApiException('CANCELLATION_DEADLINE_PASSED', 'Online deadline passed', { practicePhone: old.agenda.practice.phone });
+      throw new ApiException('CANCELLATION_DEADLINE_PASSED', 'Online deadline passed', { practicePhone: old.agenda.practice.phone ?? old.agenda.practitioner.organization.phone });
     }
     const owner = await this.locks.owner(old.agendaId, startsAt);
     if (!owner || owner.sessionId !== bookingSessionId || owner.motiveId !== old.motiveId) throw new ApiException('SLOT_LOCK_EXPIRED', 'Slot is no longer held for you');

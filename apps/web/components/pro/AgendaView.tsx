@@ -24,10 +24,27 @@ import { NewAppointmentDrawer, type NewAppointmentDraft } from './NewAppointment
 import { Drawer } from './Drawer';
 import { useMembership } from './ProContext';
 
-const START = 7 * 60;
-const END = 20 * 60;
+/** Usual opening hours; the grid grows to show any window or appointment outside them (online windows allow 0–24 h). */
+const DEFAULT_START = 7 * 60;
+const DEFAULT_END = 20 * 60;
 const PX_PER_MIN = 1.15;
-const HEIGHT = (END - START) * PX_PER_MIN;
+
+/** Grid range in minutes of the day, on whole hours, wide enough for every window and appointment shown. */
+function gridRange(events: AgendaEvents | null): { start: number; end: number } {
+  let start = DEFAULT_START;
+  let end = DEFAULT_END;
+  for (const w of events?.windows ?? []) {
+    start = Math.min(start, w.startMinutes);
+    end = Math.max(end, w.endMinutes);
+  }
+  for (const a of events?.appointments ?? []) {
+    const s = toMinutesOfDay(new Date(a.startsAt));
+    const e = toDateKey(new Date(a.endsAt)) > toDateKey(new Date(a.startsAt)) ? 24 * 60 : toMinutesOfDay(new Date(a.endsAt));
+    start = Math.min(start, s);
+    end = Math.max(end, e);
+  }
+  return { start: Math.floor(start / 60) * 60, end: Math.min(24 * 60, Math.ceil(end / 60) * 60) };
+}
 
 // Literal class names so Tailwind generates them (tokens calendar-*).
 const COLOR_CLASS: Record<string, string> = {
@@ -71,6 +88,8 @@ export function AgendaView() {
   const [mode, setMode] = useState<'week' | 'day' | 'month'>('week');
   const [date, setDate] = useState(() => toDateKey(new Date()));
   const [events, setEvents] = useState<AgendaEvents | null>(null);
+  const { start: START, end: END } = useMemo(() => gridRange(events), [events]);
+  const HEIGHT = (END - START) * PX_PER_MIN;
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState<NewAppointmentDraft | null>(null);
   const [opened, setOpened] = useState<ProAppointment | null>(null);

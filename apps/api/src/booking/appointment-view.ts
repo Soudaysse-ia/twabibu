@@ -6,7 +6,7 @@ export const appointmentInclude = {
   agenda: {
     select: {
       onlineBookingEnabled: true,
-      practitioner: { select: { slug: true, title: true, firstName: true, lastName: true, speciality: { select: { slug: true, name: true } } } },
+      practitioner: { select: { slug: true, title: true, firstName: true, lastName: true, speciality: { select: { slug: true, name: true } }, organization: { select: { phone: true } } } },
       practice: { select: { name: true, addressLine: true, phone: true, lat: true, lng: true, locality: { select: { slug: true, name: true, island: { select: { name: true } } } } } },
     },
   },
@@ -48,7 +48,8 @@ export function toPatientView(a: AppointmentRow, now = new Date()) {
       addressLine: a.agenda.practice.addressLine,
       locality: a.agenda.practice.locality.name,
       island: a.agenda.practice.locality.island.name,
-      phone: a.agenda.practice.phone,
+      // The place's own number, else the practice's main number: « Appelez le cabinet » never comes without one.
+      phone: a.agenda.practice.phone ?? a.agenda.practitioner.organization.phone,
       lat: a.agenda.practice.lat,
       lng: a.agenda.practice.lng,
     },

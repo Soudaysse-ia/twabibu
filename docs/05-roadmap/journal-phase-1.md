@@ -652,3 +652,20 @@ Vérifié : tests des règles de la liste d’attente, test d’intégration (in
 - Le cabinet ne voit pas encore la liste complète des patients en attente et ne peut pas leur proposer un horaire lui-même.
 - Pas d’inscription sans rendez-vous (« prévenez-moi dès qu’il y a de la place »).
 - L’export n’existe qu’en JSON (pas de PDF).
+
+# Trente-septième lot : corrections avant la mise en ligne (30 décembre 2026)
+
+Audit complet du site face à Doctolib (parcours par l’API, lecture du code) : le cœur fonctionne de bout en bout. Corrigé :
+- **Proches en double** : un nouveau proche n’est plus créé quand la réservation est refusée (créneau pris entre-temps, trop de rendez-vous) ; vérification du créneau avant toute écriture, et retrait du proche et de sa fiche si la création échoue.
+- **« Appelez le cabinet » sans numéro** : repli sur le téléphone de la structure quand le lieu n’en a pas.
+- **Tunnel vide** : au premier affichage, les semaines sans créneau sont passées (8 au plus) pour arriver directement au prochain horaire libre.
+- **Agenda Pro** : la grille s’étend pour montrer les plages et rendez-vous avant 7 h ou après 20 h.
+- **Compte Pro qui réserve pour lui-même** : le tunnel propose de compléter un profil patient sur le même compte (`POST /v1/me/patient-profile`).
+- **Superflu retiré** : fausse fiche « Exemple » de l’accueil, page « Options » du back-office (interrupteurs jamais lus par le code), composants inutilisés.
+
+Vérifié : `pnpm lint`, 156 tests de l’API dont 2 nouveaux (`launch-polish.test.ts`).
+
+## Écarts et limites (relevés par l’audit, non traités ici)
+- Une clinique ne peut pas encore rattacher un deuxième praticien ; la fiche patient du cabinet n’est pas modifiable (nom, téléphone, blocage, fusion).
+- Rappels par SMS : pas de téléphone dans le profil patient.
+- Pages légales : identité de l’éditeur « à compléter ».

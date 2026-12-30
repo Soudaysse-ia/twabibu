@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { CalendarCheck, ChevronRight, CircleHelp, ClipboardList, Cross, ShieldCheck, Smartphone, Stethoscope } from 'lucide-react';
 import { fr } from '@twabibu/i18n';
 import { buttonClasses, Card, CardTitle, Container } from '@twabibu/ui';
-import { AvailabilityPreview } from '@/components/AvailabilityPreview';
 import { SearchBar } from '@/components/SearchBar';
 
 // Slots in the preview are computed from the current time.
@@ -14,19 +13,16 @@ export default function HomePage() {
   const t = fr.home;
   return (
     <>
-      {/* Hero: flat blue band, no decorative shapes (art direction 12/11/2026). */}
+      {/* Hero: flat blue band, no decorative shapes (art direction 12/11/2026). The made-up « Exemple » practitioner card was removed on 30/12/2026: no fake profile on the home page. */}
       <section aria-labelledby="hero-title" className="bg-primary text-white">
-        <Container className="grid items-center gap-10 pt-10 pb-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:pt-14 lg:pb-16">
-          <div className="flex min-w-0 flex-col gap-5">
+        <Container className="pt-10 pb-14 lg:pt-16 lg:pb-20">
+          <div className="flex min-w-0 max-w-3xl flex-col gap-5">
             <h1 id="hero-title" className="font-heading text-[28px] leading-9 font-bold text-white sm:text-[32px] sm:leading-10">
               {t.title}
             </h1>
             <p className="max-w-xl text-base text-white/90">{t.subtitle}</p>
             <SearchBar className="mt-2" />
             <p className="text-xs font-bold tracking-[0.14em] text-white uppercase">{fr.brand.tagline}</p>
-          </div>
-          <div className="min-w-0">
-            <AvailabilityPreview />
           </div>
         </Container>
       </section>

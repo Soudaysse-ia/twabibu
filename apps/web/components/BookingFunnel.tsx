@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { ArrowLeft, CalendarCheck, Check, ChevronDown, Clock, MapPin, Stethoscope, UserRound } from 'lucide-react';
 import { Button, buttonClasses, Card, cn } from '@twabibu/ui';
 import { addDaysToDateKey, formatDateLong, formatKmf, formatTime, toDateKey } from '@twabibu/utils';
@@ -16,6 +16,8 @@ type Person = { kind: 'me' } | { kind: 'relative'; id: string } | { kind: 'new' 
 interface Lock { agendaId: string; motiveId: string; startsAt: string; endsAt: string; expiresAt: number }
 
 const WINDOW_DAYS = 7;
+/** At most 8 weeks are looked through before saying there is no free time. */
+const EMPTY_WEEKS_SKIPPED = 8;
 const RELATIONSHIPS = [
   ['ENFANT', 'Mon enfant'],
   ['PARENT', 'Mon parent'],
@@ -101,8 +103,15 @@ export function BookingFunnel({ profile, initialMe, initialMotiveId, initialSlot
       if (!motive) return;
       setLoadingSlots(true);
       try {
-        const to = addDaysToDateKey(from, WINDOW_DAYS - 1);
-        const res = await api<AvailabilityDays>(`/v1/practitioners/${profile.slug}/availabilities?motiveId=${motive.id}&from=${from}&to=${to}`);
+        // On a fresh load, skip empty weeks (up to EMPTY_WEEKS_SKIPPED) so the patient lands on the next free time.
+        let start = from;
+        let to = addDaysToDateKey(start, WINDOW_DAYS - 1);
+        let res = await api<AvailabilityDays>(`/v1/practitioners/${profile.slug}/availabilities?motiveId=${motive.id}&from=${start}&to=${to}`);
+        for (let week = 1; reset && !res.days.length && !res.reason && week < EMPTY_WEEKS_SKIPPED; week++) {
+          start = addDaysToDateKey(to, 1);
+          to = addDaysToDateKey(start, WINDOW_DAYS - 1);
+          res = await api<AvailabilityDays>(`/v1/practitioners/${profile.slug}/availabilities?motiveId=${motive.id}&from=${start}&to=${to}`);
+        }
         setReason(res.reason);
         setDays((prev) => (reset ? res.days : [...prev, ...res.days]));
         setLoadedUntil(to);
@@ -116,7 +125,7 @@ export function BookingFunnel({ profile, initialMe, initialMotiveId, initialSlot
     [motive, profile.slug],
   );
 
-  // Fill the first two weeks, skipping empty weeks so the patient sees slots straight away.
+  // First load: the first week with free times, so the patient sees slots straight away.
   useEffect(() => {
     if (step !== 'creneau') return;
     (async () => {
@@ -349,7 +358,14 @@ export function BookingFunnel({ profile, initialMe, initialMotiveId, initialSlot
           </section>
         ) : null}
 
-        {step === 'pour-qui' && me ? (
+        {step === 'pour-qui' && me && !me.profile ? (
+          <PatientProfileForm
+            onDone={(account) => setMe(account)}
+            countdown={lock ? <Countdown expiresAt={lock.expiresAt} onExpire={onLockExpired} /> : null}
+          />
+        ) : null}
+
+        {step === 'pour-qui' && me?.profile ? (
           <section className="flex flex-col gap-4">
             <h2 ref={headingRef} tabIndex={-1} className="text-lg font-bold outline-none">
               Pour qui prenez-vous rendez-vous ?
@@ -543,5 +559,62 @@ export function BookingFunnel({ profile, initialMe, initialMotiveId, initialSlot
         </Card>
       </aside>
     </div>
+  );
+}
+
+/**
+ * A Twabibu Pro or Pharma account has no patient profile yet: three fields add one to the same account, so a
+ * practitioner or a secretary can book for themselves without a second e-mail address.
+ */
+function PatientProfileForm({ onDone, countdown }: { onDone: (me: Me) => void; countdown: ReactNode }) {
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [birthDate, setBirthDate] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      onDone(await api<Me>('/v1/me/patient-profile', { method: 'POST', body: { firstName, lastName, birthDate } }));
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="flex flex-col gap-4">
+      <h2 className="text-lg font-bold">Votre profil patient</h2>
+      {countdown}
+      <p className="text-sm text-text">Votre compte sert déjà à Twabibu Pro ou Pharma. Pour prendre rendez-vous pour vous, indiquez votre identité.</p>
+      <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
+        <label className="flex flex-col gap-1 text-sm font-medium text-ink">
+          Prénom
+          <input required maxLength={60} autoComplete="given-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} className={inputClass} />
+        </label>
+        <label className="flex flex-col gap-1 text-sm font-medium text-ink">
+          Nom
+          <input required maxLength={60} autoComplete="family-name" value={lastName} onChange={(e) => setLastName(e.target.value)} className={inputClass} />
+        </label>
+        <label className="flex flex-col gap-1 text-sm font-medium text-ink">
+          Date de naissance
+          <input required type="date" autoComplete="bday" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} className={inputClass} />
+        </label>
+        {error ? (
+          <p role="alert" className="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger sm:col-span-2">
+            {error}
+          </p>
+        ) : null}
+        <div className="sm:col-span-2">
+          <Button type="submit" disabled={busy}>
+            {busy ? 'Un instant…' : 'Continuer'}
+          </Button>
+        </div>
+      </form>
+    </section>
   );
 }
